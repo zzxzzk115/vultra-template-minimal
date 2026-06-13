@@ -1,0 +1,821 @@
+{
+    "domain": "surface",
+    "links": [
+        {
+            "from": {
+                "nodeId": "Time",
+                "pin": "seconds"
+            },
+            "to": {
+                "nodeId": "PulseTime",
+                "pin": "a"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "PulseSpeed",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "PulseTime",
+                "pin": "b"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "PulseTime",
+                "pin": "out"
+            },
+            "to": {
+                "nodeId": "PulseSine",
+                "pin": "v"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "PulseSine",
+                "pin": "out"
+            },
+            "to": {
+                "nodeId": "PulseScale",
+                "pin": "a"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "PulseAmplitude",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "PulseScale",
+                "pin": "b"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "PulseScale",
+                "pin": "out"
+            },
+            "to": {
+                "nodeId": "Pulse01",
+                "pin": "a"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "PulseBias",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Pulse01",
+                "pin": "b"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "ColdColor",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Duotone",
+                "pin": "colorA"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "HotColor",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Duotone",
+                "pin": "colorB"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "Pulse01",
+                "pin": "out"
+            },
+            "to": {
+                "nodeId": "Duotone",
+                "pin": "t"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "Duotone",
+                "pin": "out"
+            },
+            "to": {
+                "nodeId": "Surface",
+                "pin": "baseColor"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "WorldNormal",
+                "pin": "normal"
+            },
+            "to": {
+                "nodeId": "Sheen",
+                "pin": "normalWS"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "ViewDir",
+                "pin": "direction"
+            },
+            "to": {
+                "nodeId": "Sheen",
+                "pin": "viewDirWS"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "SheenTint",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Sheen",
+                "pin": "tint"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "SheenIntensity",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Sheen",
+                "pin": "intensity"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "Sheen",
+                "pin": "rgb"
+            },
+            "to": {
+                "nodeId": "Surface",
+                "pin": "emissive"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "Roughness",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Surface",
+                "pin": "roughness"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "Metallic",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Surface",
+                "pin": "metallic"
+            }
+        },
+        {
+            "from": {
+                "nodeId": "AO",
+                "pin": "value"
+            },
+            "to": {
+                "nodeId": "Surface",
+                "pin": "ao"
+            }
+        }
+    ],
+    "metadata": {
+        "description": "Demo graph exercising TWO project custom nodes: project.color.duotone (time-driven base color) and project.bxdf.sheen (view-dependent rim emissive). Both call helper functions pulled in by name via implementation.includes."
+    },
+    "name": "Default Material Graph",
+    "nodes": [
+        {
+            "displayName": "Time",
+            "editor": {
+                "pos": [
+                    -820.0,
+                    -40.0
+                ]
+            },
+            "id": "Time",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "seconds",
+                    "type": "float"
+                }
+            ],
+            "params": {},
+            "typeId": "vultra.input.time"
+        },
+        {
+            "displayName": "Pulse Speed",
+            "editor": {
+                "pos": [
+                    -820.0,
+                    90.0
+                ]
+            },
+            "id": "PulseSpeed",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 1.2
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "Multiply",
+            "editor": {
+                "pos": [
+                    -560.0,
+                    0.0
+                ]
+            },
+            "id": "PulseTime",
+            "inputs": [
+                {
+                    "default": 0.0,
+                    "name": "a",
+                    "type": "float"
+                },
+                {
+                    "default": 0.0,
+                    "name": "b",
+                    "type": "float"
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "out",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "a": 0.0,
+                "b": 0.0
+            },
+            "typeId": "vultra.math.multiply"
+        },
+        {
+            "displayName": "Sine",
+            "editor": {
+                "pos": [
+                    -320.0,
+                    0.0
+                ]
+            },
+            "id": "PulseSine",
+            "inputs": [
+                {
+                    "default": 0.0,
+                    "name": "v",
+                    "type": "float"
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "out",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "v": 0.0
+            },
+            "typeId": "vultra.math.sine"
+        },
+        {
+            "displayName": "Pulse Amplitude",
+            "editor": {
+                "pos": [
+                    -320.0,
+                    150.0
+                ]
+            },
+            "id": "PulseAmplitude",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 0.5
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "Multiply",
+            "editor": {
+                "pos": [
+                    -80.0,
+                    60.0
+                ]
+            },
+            "id": "PulseScale",
+            "inputs": [
+                {
+                    "default": 0.0,
+                    "name": "a",
+                    "type": "float"
+                },
+                {
+                    "default": 0.0,
+                    "name": "b",
+                    "type": "float"
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "out",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "a": 0.0,
+                "b": 0.0
+            },
+            "typeId": "vultra.math.multiply"
+        },
+        {
+            "displayName": "Pulse Bias",
+            "editor": {
+                "pos": [
+                    -80.0,
+                    220.0
+                ]
+            },
+            "id": "PulseBias",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 0.5
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "Add",
+            "editor": {
+                "pos": [
+                    180.0,
+                    120.0
+                ]
+            },
+            "id": "Pulse01",
+            "inputs": [
+                {
+                    "default": 0.0,
+                    "name": "a",
+                    "type": "float"
+                },
+                {
+                    "default": 0.0,
+                    "name": "b",
+                    "type": "float"
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "out",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "a": 0.0,
+                "b": 0.0
+            },
+            "typeId": "vultra.math.add"
+        },
+        {
+            "displayName": "Cold Color",
+            "editor": {
+                "pos": [
+                    180.0,
+                    -160.0
+                ]
+            },
+            "id": "ColdColor",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "color"
+                }
+            ],
+            "params": {
+                "value": [
+                    0.02,
+                    0.16,
+                    1.0,
+                    1.0
+                ]
+            },
+            "typeId": "vultra.param.color"
+        },
+        {
+            "displayName": "Hot Color",
+            "editor": {
+                "pos": [
+                    180.0,
+                    -30.0
+                ]
+            },
+            "id": "HotColor",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "color"
+                }
+            ],
+            "params": {
+                "value": [
+                    1.0,
+                    0.08,
+                    0.0,
+                    1.0
+                ]
+            },
+            "typeId": "vultra.param.color"
+        },
+        {
+            "displayName": "Duotone Gradient",
+            "editor": {
+                "pos": [
+                    480.0,
+                    -40.0
+                ]
+            },
+            "id": "Duotone",
+            "inputs": [
+                {
+                    "default": [
+                        0.02,
+                        0.16,
+                        1.0,
+                        1.0
+                    ],
+                    "name": "colorA",
+                    "type": "color"
+                },
+                {
+                    "default": [
+                        1.0,
+                        0.08,
+                        0.0,
+                        1.0
+                    ],
+                    "name": "colorB",
+                    "type": "color"
+                },
+                {
+                    "default": 0.5,
+                    "name": "t",
+                    "type": "float"
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "out",
+                    "type": "color"
+                }
+            ],
+            "params": {
+                "colorA": [
+                    0.02,
+                    0.16,
+                    1.0,
+                    1.0
+                ],
+                "colorB": [
+                    1.0,
+                    0.08,
+                    0.0,
+                    1.0
+                ],
+                "t": 0.5
+            },
+            "typeId": "project.color.duotone"
+        },
+        {
+            "displayName": "World Normal",
+            "editor": {
+                "pos": [
+                    177.0,
+                    603.0
+                ]
+            },
+            "id": "WorldNormal",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "normal",
+                    "type": "vec3"
+                }
+            ],
+            "params": {},
+            "typeId": "vultra.input.world_normal"
+        },
+        {
+            "displayName": "View Direction",
+            "editor": {
+                "pos": [
+                    178.0,
+                    708.0
+                ]
+            },
+            "id": "ViewDir",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "direction",
+                    "type": "vec3"
+                }
+            ],
+            "params": {},
+            "typeId": "vultra.input.view_direction"
+        },
+        {
+            "displayName": "Sheen Tint",
+            "editor": {
+                "pos": [
+                    178.0,
+                    432.0
+                ]
+            },
+            "id": "SheenTint",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "color"
+                }
+            ],
+            "params": {
+                "value": [
+                    0.6,
+                    0.8,
+                    1.0,
+                    1.0
+                ]
+            },
+            "typeId": "vultra.param.color"
+        },
+        {
+            "displayName": "Sheen Intensity",
+            "editor": {
+                "pos": [
+                    177.0,
+                    806.0
+                ]
+            },
+            "id": "SheenIntensity",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 0.25
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "Sheen Rim",
+            "editor": {
+                "pos": [
+                    773.0,
+                    609.0
+                ]
+            },
+            "id": "Sheen",
+            "inputs": [
+                {
+                    "default": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "name": "tint",
+                    "type": "color"
+                },
+                {
+                    "default": [
+                        0.0,
+                        1.0,
+                        0.0
+                    ],
+                    "name": "normalWS",
+                    "type": "vec3"
+                },
+                {
+                    "default": [
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "name": "viewDirWS",
+                    "type": "vec3"
+                },
+                {
+                    "default": 1.0,
+                    "name": "intensity",
+                    "type": "float"
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "rgb",
+                    "type": "vec3"
+                }
+            ],
+            "params": {
+                "intensity": 0.25,
+                "normalWS": [
+                    0.0,
+                    1.0,
+                    0.0
+                ],
+                "tint": [
+                    0.6,
+                    0.8,
+                    1.0,
+                    1.0
+                ],
+                "viewDirWS": [
+                    0.0,
+                    0.0,
+                    1.0
+                ]
+            },
+            "typeId": "project.bxdf.sheen"
+        },
+        {
+            "displayName": "Roughness",
+            "editor": {
+                "pos": [
+                    646.0,
+                    257.0
+                ]
+            },
+            "id": "Roughness",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 0.4
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "Metallic",
+            "editor": {
+                "pos": [
+                    648.0,
+                    112.0
+                ]
+            },
+            "id": "Metallic",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 0.0
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "AO",
+            "editor": {
+                "pos": [
+                    648.0,
+                    400.0
+                ]
+            },
+            "id": "AO",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "value",
+                    "type": "float"
+                }
+            ],
+            "params": {
+                "value": 1.0
+            },
+            "typeId": "vultra.param.float"
+        },
+        {
+            "displayName": "Surface Output",
+            "editor": {
+                "pos": [
+                    1184.0,
+                    115.0
+                ]
+            },
+            "id": "Surface",
+            "inputs": [
+                {
+                    "default": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "name": "baseColor",
+                    "type": "color"
+                },
+                {
+                    "name": "normal",
+                    "type": "vec3"
+                },
+                {
+                    "default": 0.0,
+                    "name": "metallic",
+                    "type": "float"
+                },
+                {
+                    "default": 1.0,
+                    "name": "roughness",
+                    "type": "float"
+                },
+                {
+                    "default": 1.0,
+                    "name": "ao",
+                    "type": "float"
+                },
+                {
+                    "default": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "name": "emissive",
+                    "type": "vec3"
+                },
+                {
+                    "default": 1.0,
+                    "name": "alpha",
+                    "type": "float"
+                },
+                {
+                    "default": 0.5,
+                    "name": "alphaCutoff",
+                    "type": "float"
+                }
+            ],
+            "outputs": [],
+            "params": {
+                "alpha": 1.0,
+                "alphaCutoff": 0.5,
+                "alphaMode": "Opaque",
+                "ao": 1.0,
+                "baseColor": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "emissive": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "metallic": 0.0,
+                "roughness": 1.0
+            },
+            "typeId": "vultra.output.pbr_mr"
+        }
+    ],
+    "version": 1
+}

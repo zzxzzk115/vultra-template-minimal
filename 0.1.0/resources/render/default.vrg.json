@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "editor": {
+      "nodes": {
+        "Bloom": {
+          "pos": [
+            2523.0,
+            -442.0
+          ]
+        },
+        "DebugDraw": {
+          "pos": [
+            4569.0,
+            618.0
+          ]
+        },
+        "DeferredLighting": {
+          "pos": [
+            1134.0,
+            -94.0
+          ]
+        },
+        "DirectDepthPre": {
+          "pos": [
+            -30.0,
+            80.0
+          ]
+        },
+        "DirectGBuffer": {
+          "pos": [
+            260.0,
+            80.0
+          ]
+        },
+        "MotionVectors": {
+          "pos": [
+            538.0,
+            89.0
+          ]
+        },
+        "FinalComposition": {
+          "pos": [
+            5321.0,
+            551.0
+          ]
+        },
+        "Fxaa": {
+          "pos": [
+            3873.0,
+            149.0
+          ]
+        },
+        "GeneralGaussianSplatComposite": {
+          "pos": [
+            1520.0,
+            315.0
+          ]
+        },
+        "Invert": {
+          "pos": [
+            3283.0,
+            -110.0
+          ]
+        },
+        "ParticleRender": {
+          "pos": [
+            1803.0,
+            -23.0
+          ]
+        },
+        "Pixelate": {
+          "pos": [
+            2935.0,
+            -316.0
+          ]
+        },
+        "SelectionOutline": {
+          "pos": [
+            4191.0,
+            191.0
+          ]
+        },
+        "ShadowMap": {
+          "pos": [
+            559.0,
+            366.0
+          ]
+        },
+        "Ssao": {
+          "pos": [
+            708.0,
+            -251.0
+          ]
+        },
+        "Ssr": {
+          "pos": [
+            1925.0,
+            433.0
+          ]
+        },
+        "SsrComposite": {
+          "pos": [
+            2219.0,
+            -99.0
+          ]
+        },
+        "ToneMapping": {
+          "pos": [
+            3584.0,
+            33.0
+          ]
+        },
+        "UiOverlay": {
+          "pos": [
+            4907.0,
+            572.0
+          ]
+        }
+      }
+    }
+  },
+  "resources": [
+    { "name": "backbuffer" }
+  ],
+  "passes": [
+    {
+      "enabled": true,
+      "id": "DirectDepthPre",
+      "type": "DirectDepthPre"
+    },
+    {
+      "enabled": true,
+      "id": "DirectGBuffer",
+      "inputs": {
+        "depth": "DirectDepthPre.depth"
+      },
+      "type": "DirectGBuffer"
+    },
+    {
+      "enabled": true,
+      "id": "MotionVectors",
+      "inputs": {
+        "depth": "DirectGBuffer.depth"
+      },
+      "params": {
+        "enabled": true
+      },
+      "type": "MotionVectors"
+    },
+    {
+      "enabled": true,
+      "id": "Ssao",
+      "inputs": {
+        "depth": "DirectGBuffer.depth",
+        "normal": "DirectGBuffer.normal"
+      },
+      "params": {
+        "bias": 0.05,
+        "directionCount": 4,
+        "enabled": false,
+        "intensity": 1.0,
+        "maxRadiusPixels": 16,
+        "radius": 1.5,
+        "stepCount": 2
+      },
+      "type": "Ssao"
+    },
+    {
+      "enabled": true,
+      "id": "ShadowMap",
+      "params": {
+        "autoFitBounds": true,
+        "cascadeCount": 4,
+        "coverageRadius": 75.0,
+        "depthBias": 0.0012000000569969416,
+        "enabled": true,
+        "lightDistance": 120.0,
+        "normalBias": 0.014999999664723873,
+        "pcssLightRadius": 1.5,
+        "resolution": 2048,
+        "splitLambda": 0.6000000238418579,
+        "stableTexelSnapping": true,
+        "zRange": 120.0
+      },
+      "type": "ShadowMap"
+    },
+    {
+      "enabled": true,
+      "id": "DeferredLighting",
+      "inputs": {
+        "ao": "Ssao.ao",
+        "color": "DirectGBuffer.color",
+        "depth": "DirectGBuffer.depth",
+        "emissive": "DirectGBuffer.emissive",
+        "material": "DirectGBuffer.material",
+        "normal": "DirectGBuffer.normal",
+        "shadowData": "ShadowMap.shadowData",
+        "shadowMap": "ShadowMap.shadowMap"
+      },
+      "params": {
+        "ambientIntensity": 1.0,
+        "debugCascades": false,
+        "debugViewMode": 0,
+        "iblIntensity": 1.0,
+        "pcfRadius": 2,
+        "pcssBlockerSamples": 12,
+        "shadowDebugMode": 0,
+        "shadowFilterMode": 1,
+        "shadowStrength": 0.85
+      },
+      "type": "DeferredLighting"
+    },
+    {
+      "enabled": true,
+      "id": "GeneralGaussianSplatComposite",
+      "inputs": {
+        "source": "DeferredLighting.color"
+      },
+      "type": "GeneralGaussianSplatComposite"
+    },
+    {
+      "enabled": true,
+      "id": "ParticleRender",
+      "inputs": {
+        "depth": "DirectGBuffer.depth",
+        "source": "GeneralGaussianSplatComposite.color"
+      },
+      "type": "ParticleRender"
+    },
+    {
+      "enabled": true,
+      "id": "Ssr",
+      "inputs": {
+        "color": "ParticleRender.color",
+        "depth": "DirectGBuffer.depth",
+        "material": "DirectGBuffer.material",
+        "normal": "DirectGBuffer.normal"
+      },
+      "params": {
+        "binaryRefinement": 2,
+        "enabled": true,
+        "maxSteps": 8,
+        "reflectionFactor": 0.20000000298023224,
+        "stride": 0.35,
+        "thickness": 0.5
+      },
+      "type": "Ssr"
+    },
+    {
+      "enabled": true,
+      "id": "SsrComposite",
+      "inputs": {
+        "reflection": "Ssr.reflection",
+        "source": "ParticleRender.color"
+      },
+      "params": {
+        "enabled": true
+      },
+      "type": "SsrComposite"
+    },
+    {
+      "enabled": true,
+      "id": "Bloom",
+      "inputs": {
+        "source": "SsrComposite.color"
+      },
+      "params": {
+        "enabled": true,
+        "intensity": 1.0,
+        "iterations": 1,
+        "knee": 0.5,
+        "scale": 1.0,
+        "threshold": 1.0
+      },
+      "type": "Bloom"
+    },
+    {
+      "enabled": false,
+      "id": "Pixelate",
+      "inputs": {
+        "source": "Bloom.color"
+      },
+      "params": {
+        "gridOffset": 0.5,
+        "mode": 0,
+        "name": "Pixelate",
+        "pixelSize": 8.0,
+        "preserveAlpha": true
+      },
+      "type": "Pixelate"
+    },
+    {
+      "enabled": false,
+      "id": "Invert",
+      "inputs": {
+        "source": "Pixelate.color"
+      },
+      "params": {
+        "mode": 0,
+        "name": "Invert",
+        "preserveAlpha": true,
+        "strength": 1.0
+      },
+      "type": "Invert"
+    },
+    {
+      "enabled": false,
+      "id": "ToneMapping",
+      "inputs": {
+        "source": "Invert.color"
+      },
+      "params": {
+        "enabled": false,
+        "exposure": 1.0,
+        "method": 0
+      },
+      "type": "ToneMapping"
+    },
+    {
+      "enabled": true,
+      "id": "Fxaa",
+      "inputs": {
+        "source": "ToneMapping.color"
+      },
+      "params": {
+        "enabled": true
+      },
+      "type": "Fxaa"
+    },
+    {
+      "enabled": true,
+      "id": "SelectionOutline",
+      "inputs": {
+        "depth": "DirectGBuffer.depth",
+        "entityId": "DirectGBuffer.entityId",
+        "source": "Fxaa.color"
+      },
+      "params": {
+        "edgeOpacity": 0.35,
+        "enabled": true,
+        "fillOpacity": 0.0,
+        "thickness": 3.0
+      },
+      "type": "SelectionOutline"
+    },
+    {
+      "enabled": true,
+      "id": "DebugDraw",
+      "inputs": {
+        "depth": "DirectGBuffer.depth",
+        "source": "SelectionOutline.color"
+      },
+      "params": {
+        "enabled": true
+      },
+      "type": "DebugDraw"
+    },
+    {
+      "enabled": true,
+      "id": "UiOverlay",
+      "inputs": {
+        "source": "DebugDraw.color"
+      },
+      "params": {
+        "enabled": true
+      },
+      "type": "UiOverlay"
+    },
+    {
+      "enabled": true,
+      "id": "FinalComposition",
+      "inputs": {
+        "source": "UiOverlay.color"
+      },
+      "outputs": {
+        "target": "backbuffer"
+      },
+      "type": "FinalComposition"
+    }
+  ],
+  "version": 3
+}

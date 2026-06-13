@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "editor": {
+      "design": {
+        "notes": "Explicit per-eye stereo view synthesis (LeftToRight, non-enlarged). The scene is rendered ONCE (the left eye is the source); the left eye is composed straight to its backbuffer, and the right eye is synthesized from the left via GeometryWarp -> PullpushInpaint and composed to the right backbuffer. Because the graph names both eyes (left_backbuffer/right_backbuffer), render_system renders it once instead of forcing 2-layer multiview. Swap GeometryWarp/PullpushInpaint for a custom Lua backend (see resources/render/passes/xr_custom_warp.lua) to plug in your own synthesis. Enlarged-source (IncreaseFov/ReduceFov) lands with the XrSynthesisPlan camera math.",
+        "status": "active"
+      },
+      "nodes": {
+        "DeferredLighting": {
+          "pos": [
+            620.0,
+            80.0
+          ]
+        },
+        "DirectDepthPre": {
+          "pos": [
+            -647.0,
+            11.0
+          ]
+        },
+        "DirectGBuffer": {
+          "pos": [
+            -240.0,
+            89.0
+          ]
+        },
+        "FinalCompositionLeft": {
+          "pos": [
+            1868.0,
+            330.0
+          ]
+        },
+        "FinalCompositionRight": {
+          "pos": [
+            1868.0,
+            678.0
+          ]
+        },
+        "GeometryWarp": {
+          "pos": [
+            1006.0,
+            632.0
+          ]
+        },
+        "PullpushInpaint": {
+          "pos": [
+            1423.0,
+            664.0
+          ]
+        },
+        "ShadowMap": {
+          "pos": [
+            -8.0,
+            425.0
+          ]
+        },
+        "Ssao": {
+          "pos": [
+            169.0,
+            -115.0
+          ]
+        },
+        "resource:left_backbuffer": {
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        "resource:right_backbuffer": {
+          "pos": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "passes": [
+    {
+      "enabled": true,
+      "id": "DirectDepthPre",
+      "type": "DirectDepthPre"
+    },
+    {
+      "enabled": true,
+      "id": "DirectGBuffer",
+      "inputs": {
+        "depth": "DirectDepthPre.depth"
+      },
+      "type": "DirectGBuffer"
+    },
+    {
+      "enabled": true,
+      "id": "ShadowMap",
+      "params": {
+        "autoFitBounds": true,
+        "cascadeCount": 4,
+        "coverageRadius": 75.0,
+        "depthBias": 0.0012000000569969416,
+        "enabled": true,
+        "lightDistance": 120.0,
+        "normalBias": 0.014999999664723873,
+        "pcssLightRadius": 1.5,
+        "resolution": 2048,
+        "splitLambda": 0.6000000238418579,
+        "stableTexelSnapping": true,
+        "zRange": 120.0
+      },
+      "type": "ShadowMap"
+    },
+    {
+      "enabled": true,
+      "id": "Ssao",
+      "inputs": {
+        "depth": "DirectGBuffer.depth",
+        "normal": "DirectGBuffer.normal"
+      },
+      "params": {
+        "bias": 0.05000000074505806,
+        "directionCount": 4,
+        "enabled": false,
+        "intensity": 1.2000000476837158,
+        "maxRadiusPixels": 16,
+        "radius": 1.5,
+        "stepCount": 2
+      },
+      "type": "Ssao"
+    },
+    {
+      "enabled": true,
+      "id": "DeferredLighting",
+      "inputs": {
+        "ao": "Ssao.ao",
+        "color": "DirectGBuffer.color",
+        "depth": "DirectGBuffer.depth",
+        "emissive": "DirectGBuffer.emissive",
+        "material": "DirectGBuffer.material",
+        "normal": "DirectGBuffer.normal",
+        "shadowData": "ShadowMap.shadowData",
+        "shadowMap": "ShadowMap.shadowMap"
+      },
+      "params": {
+        "ambientIntensity": 1.0,
+        "debugViewMode": 0,
+        "iblIntensity": 0.0,
+        "pcfRadius": 2,
+        "pcssBlockerSamples": 12,
+        "shadowDebugMode": 0,
+        "shadowFilterMode": 1,
+        "shadowStrength": 0.8500000238418579
+      },
+      "type": "DeferredLighting"
+    },
+    {
+      "enabled": true,
+      "id": "FinalCompositionLeft",
+      "inputs": {
+        "source": "DeferredLighting.color"
+      },
+      "outputs": {
+        "target": "left_backbuffer"
+      },
+      "type": "FinalComposition"
+    },
+    {
+      "enabled": true,
+      "id": "GeometryWarp",
+      "inputs": {
+        "depth": "DirectGBuffer.depth",
+        "source": "DeferredLighting.color"
+      },
+      "params": {
+        "enabled": true,
+        "gridSize": 1,
+        "sideLenThreshold": 0.009999999776482582,
+        "sourceView": "left",
+        "targetView": "right",
+        "useDepthAware": true
+      },
+      "type": "GeometryWarp"
+    },
+    {
+      "enabled": true,
+      "id": "PullpushInpaint",
+      "inputs": {
+        "source": "GeometryWarp.color"
+      },
+      "params": {
+        "depthThreshold": 0.004999999888241291,
+        "enabled": true,
+        "useDepthAware": true
+      },
+      "type": "PullpushInpaint"
+    },
+    {
+      "enabled": true,
+      "id": "FinalCompositionRight",
+      "inputs": {
+        "source": "PullpushInpaint.color"
+      },
+      "outputs": {
+        "target": "right_backbuffer"
+      },
+      "type": "FinalComposition"
+    }
+  ],
+  "resources": {
+    "left_backbuffer": {
+      "imported": true,
+      "name": "left_backbuffer"
+    },
+    "right_backbuffer": {
+      "imported": true,
+      "name": "right_backbuffer"
+    }
+  },
+  "version": 3
+}

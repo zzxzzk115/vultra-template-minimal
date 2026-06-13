@@ -1,0 +1,60 @@
+[vscn]
+version = 1
+root    = 0
+
+[node id=1 name="Sun" parent=0 uuid="206733c1f880193cbd1dd2b65e0d0ca8"]
+NameComponent/name = "Sun"
+EntityStatusComponent/active = true
+EntityStatusComponent/visible = true
+EntityStatusComponent/locked = false
+EntityStatusComponent/selectable = true
+TransformComponent/position = (0, 4, 0)
+TransformComponent/rotation = (-0.699544, -0.111872, 0.112315, 0.696784)
+TransformComponent/scale = (1, 1, 1)
+LightComponent/kind = 0
+LightComponent/color = (1, 0.96, 0.9)
+LightComponent/intensity = 8
+LightComponent/range = 100
+LightComponent/radius = 0.05
+LightComponent/width = 1
+LightComponent/height = 1
+LightComponent/innerConeDegrees = 20
+LightComponent/outerConeDegrees = 30
+LightComponent/castsShadow = true
+LightComponent/twoSided = false
+
+[node id=2 name="Main Camera" parent=0 uuid="d6348e9e870dff93209ad02615cfefbb"]
+NameComponent/name = "Main Camera"
+EntityStatusComponent/active = true
+EntityStatusComponent/visible = true
+EntityStatusComponent/locked = false
+EntityStatusComponent/selectable = true
+TransformComponent/position = (0, 1.6, 4)
+TransformComponent/rotation = (-0.130526, 0, 0, 0.991445)
+TransformComponent/scale = (1, 1, 1)
+CameraComponent/primary = true
+CameraComponent/projection = 0
+CameraComponent/fovY = 60
+CameraComponent/orthographicHeight = 10
+CameraComponent/nearClip = 0.01
+CameraComponent/farClip = 1000
+CameraComponent/clearMode = 1
+CameraComponent/clearColor = (0.02, 0.025, 0.03, 1)
+CameraComponent/rendererKey = "universal"
+
+[node id=3 name="Environment" parent=0 uuid="8f7da3bd773fffb059ee2c3e5eb2f8c7"]
+NameComponent/name = "Environment"
+EntityStatusComponent/active = true
+EntityStatusComponent/visible = true
+EntityStatusComponent/locked = false
+EntityStatusComponent/selectable = true
+TransformComponent/position = (0, 0, 0)
+TransformComponent/rotation = (0, 0, 0, 1)
+TransformComponent/scale = (1, 1, 1)
+EnvironmentComponent/active = true
+EnvironmentComponent/skybox = "9a5cf6f3664c0e0b07179f44e84101cc"
+EnvironmentComponent/ambientColor = (0.15, 0.15, 0.15)
+EnvironmentComponent/ambientIntensity = 1
+EnvironmentComponent/enableIBL = false
+EnvironmentComponent/iblColor = (0.04, 0.045, 0.05)
+EnvironmentComponent/iblIntensity = 1

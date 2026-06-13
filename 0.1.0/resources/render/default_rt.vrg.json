@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "meta": {
+    "editor": {
+      "nodes": {
+        "RayTracingPrimary": {
+          "pos": [
+            360.0,
+            80.0
+          ]
+        },
+        "ToneMapping": {
+          "pos": [
+            620.0,
+            80.0
+          ]
+        },
+        "UiOverlay": {
+          "pos": [
+            800.0,
+            80.0
+          ]
+        },
+        "FinalComposition": {
+          "pos": [
+            980.0,
+            80.0
+          ]
+        }
+      }
+    }
+  },
+  "resources": [
+    { "name": "backbuffer" }
+  ],
+  "passes": [
+    {
+      "enabled": true,
+      "id": "RayTracingPrimary",
+      "type": "RayTracingPrimary",
+      "viewMode": "inherit"
+    },
+    {
+      "enabled": true,
+      "id": "ToneMapping",
+      "inputs": {
+        "source": "RayTracingPrimary.color"
+      },
+      "params": {
+        "enabled": true,
+        "exposure": 1.0,
+        "method": 0
+      },
+      "type": "ToneMapping",
+      "viewMode": "inherit"
+    },
+    {
+      "enabled": true,
+      "id": "UiOverlay",
+      "inputs": {
+        "source": "ToneMapping.color"
+      },
+      "params": {
+        "enabled": true
+      },
+      "type": "UiOverlay",
+      "viewMode": "inherit"
+    },
+    {
+      "enabled": true,
+      "id": "FinalComposition",
+      "inputs": {
+        "source": "UiOverlay.color"
+      },
+      "outputs": {
+        "target": "backbuffer"
+      },
+      "type": "FinalComposition",
+      "viewMode": "inherit"
+    }
+  ]
+}
